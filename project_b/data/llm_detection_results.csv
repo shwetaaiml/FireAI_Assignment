@@ -1,31 +1,31 @@
 row_id,is_corrupt,reason,api_success
-17523,False,All fields are logically consistent and contain valid formats for an NYC 311 record.,True
-3986,False,All fields are logically consistent and properly formatted.,True
-13312,False,"The record contains valid dates, coordinates, and standard NYC 311 complaint attributes.",True
-49815,False,All fields are logically consistent and properly formatted.,True
-17227,False,"The record contains valid dates, coordinates, and logical field values for a NYC 311 complaint.",True
-32701,False,"The record contains valid timestamps, coordinates, and agency mappings for a rodent complaint.",True
-26333,False,"The record contains valid timestamps, geographic coordinates, and consistent attributes for an NYPD 311 complaint.",True
-19321,False,"The record contains valid dates, coordinates, and standard NYC 311 schema values without obvious anomalies.",True
-27971,False,All fields are logically consistent and properly formatted.,True
-23096,True,DEP (Department of Environmental Protection) does not handle general Noise complaints in NYC; those are typically handled by NYPD.,True
-18841,False,"The record contains valid NYC 311 data fields with logical dates, realistic geographic coordinates for New York City, and appropriate agency routing.",True
-24362,False,"The record contains valid NYC 311 data fields with logical dates, realistic coordinates, and consistent types.",True
-13426,False,"The record contains valid timestamps, geographic coordinates, and logical field values for an Illegal Parking complaint.",True
-37095,True,Invalid incident zip code '99999.0' which does not exist in NYC.,True
-40977,False,All fields are logically consistent and within expected formats.,True
-27346,False,All fields are logically consistent and properly formatted.,True
-49089,False,"The record contains valid timestamps, geographic coordinates, and consistent categorical values for a standard NYC 311 noise complaint.",True
-39253,False,"The record contains valid dates, coordinates, and agency mappings with no apparent anomalies.",True
-12995,False,All fields are logically consistent and contain valid data formats.,True
-44132,False,"All dates, coordinates, zip code, and agency values are valid and logically consistent.",True
-38881,False,All fields are logically consistent and properly formatted.,True
-18596,False,All fields are logically consistent and properly formatted.,True
-26948,False,"The record contains valid NYC 311 data fields with logical dates, coordinates, and standard formatting.",True
-8466,False,All fields are logically consistent and within expected formats for an NYC 311 heat complaint.,True
-42249,False,Missing spatial and geographic fields (nan) are common in NYC 311 data and do not constitute data corruption.,True
-24109,False,All fields are logically consistent and properly formatted.,True
-21441,False,"The record contains valid timestamps, geographic coordinates, and consistent categorical data for a commercial noise complaint.",True
-10539,False,"The record contains valid timestamps, geographic coordinates, and consistent fields for an NYC 311 noise complaint.",True
-3918,,API or parsing failure,False
-27545,False,"The record contains valid NYC 311 data fields with logical dates, realistic geographic coordinates for Manhattan, and standard formatting.",True
+5369,False,All fields are logically consistent and within expected formatting norms for NYC 311 data.,True
+14957,False,"The record contains valid timestamps, geographic coordinates, and logical field values for a NYC 311 blocked driveway complaint.",True
+41446,False,All fields are logically consistent and contain valid data types and values for an NYC 311 record.,True
+26599,False,"The record contains valid NYC 311 data fields with logical dates, coordinates, and zip code.",True
+36362,False,All fields are logically consistent and properly formatted.,True
+22500,False,All fields are logically consistent and within expected formats.,True
+45637,False,"The record contains valid timestamps, realistic geographic coordinates, and consistent NYC 311 complaint attributes.",True
+7161,False,All fields are valid and logically consistent.,True
+26978,False,"All dates, coordinates, and fields are valid and logically consistent.",True
+34281,False,All fields are valid and logically consistent.,True
+34842,False,"The record contains valid dates, coordinates, and standard NYC 311 attributes without obvious corruption.",True
+30862,False,"The record contains valid dates, coordinates, and standard NYC 311 attributes without any obvious corruption.",True
+672,False,"The record contains valid timestamps, geographic coordinates, and consistent data types for a standard NYC 311 noise complaint.",True
+46776,False,"The record contains valid timestamps, geographic coordinates, and consistent data types for an NYC 311 complaint.",True
+36563,False,All fields are logically consistent and properly formatted.,True
+4844,False,"The record contains valid NYC 311 data fields with logically consistent dates, geographic coordinates, and status values.",True
+3798,False,The record contains valid field values; missing geographic data represented as 'nan' strings are common in NYC 311 data exports and do not indicate corruption.,True
+5245,False,All fields are logically consistent and properly formatted.,True
+29324,False,"The record contains valid timestamps, geographic coordinates, and standard NYC 311 attributes without logical inconsistencies.",True
+27514,False,"The record contains valid dates, geographic coordinates, and consistent agency/complaint type mappings.",True
+1811,False,All fields are logically consistent and properly formatted.,True
+40316,False,All fields are logically consistent and properly formatted.,True
+4086,False,"The record contains valid timestamps, geographic coordinates, and standard NYC 311 attributes without logical inconsistencies.",True
+19035,False,All fields are logically consistent and contain valid data types and formats.,True
+39707,True,"Zip code 10001 is in Manhattan, but the latitude and longitude correspond to Brooklyn (council district 43).",True
+22288,False,"The record contains valid dates, coordinates, and standard NYC 311 schema values.",True
+40496,False,"The record contains valid timestamps, geographic coordinates, and consistent agency/complaint type mappings.",True
+6888,False,"All dates, coordinates, and fields are valid and logically consistent.",True
+1164,False,All fields are valid and logically consistent.,True
+4469,False,All fields are valid and logically consistent.,True

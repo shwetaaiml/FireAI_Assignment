@@ -1,182 +1,171 @@
-
 from pathlib import Path
+import re
 import pandas as pd
 
 BASE = Path(__file__).parent
 DATA = BASE / "data"
-
 CORRUPTED_FILE = DATA / "nyc_311_corrupted.csv"
 ORIGINAL_FILE = DATA / "nyc_311_2023_sample.csv"
 GROUND_TRUTH_FILE = DATA / "corruption_ground_truth.csv"
-
-
-def load_data():
-    corrupted = pd.read_csv(CORRUPTED_FILE, low_memory=False)
-    original = pd.read_csv(ORIGINAL_FILE, low_memory=False)
-    truth = pd.read_csv(GROUND_TRUTH_FILE)
-    return corrupted, original, truth
+REQUIRED_COLUMNS = set(pd.read_csv(ORIGINAL_FILE, nrows=0).columns)
 
 
 def detect_corruptions(df, original):
     results = {}
 
-    # 1. Missing complaint type
-    results["missing_values"] = df["complaint_type"].isna()
+    # 1. Type change: values that cannot be converted to the baseline numeric field.
+    numeric = pd.to_numeric(df["council_district"], errors="coerce")
+    results["column_type_change"] = df["council_district"].notna() & numeric.isna()
 
-    # 2. Invalid status category
-    valid_status = set(original["status"].dropna().unique())
-    results["invalid_category"] = ~df["status"].isin(valid_status)
+    # 2. Date format switch: explicit non-ISO month/day/year strings.
+    created_text = df["created_date"].fillna("").astype(str)
+    results["date_format_switch"] = created_text.str.match(r"^\d{2}/\d{2}/\d{4}\s")
 
-    # Parse mixed date formats correctly
-    created = pd.to_datetime(
-        df["created_date"], format="mixed", errors="coerce"
-    )
-    closed = pd.to_datetime(
-        df["closed_date"], format="mixed", errors="coerce"
-    )
+    # Parse mixed formats for chronological and future checks.
+    created = pd.to_datetime(df["created_date"], errors="coerce", format="mixed")
+    closed = pd.to_datetime(df["closed_date"], errors="coerce", format="mixed")
 
-    # 3. Malformed dates
-    results["malformed_dates"] = (
-        created.isna() & df["created_date"].notna()
+    # 3. Latitude/longitude swapped: NYC latitude and longitude ranges are distinct.
+    results["latitude_longitude_swapped"] = (
+        df["latitude"].between(-75, -73, inclusive="both")
+        & df["longitude"].between(40, 42, inclusive="both")
     )
 
-    # 4. Future dates
-    cutoff = pd.Timestamp("2023-12-31 23:59:59")
-    results["future_dates"] = created > cutoff
+    # 4. Exact duplicates: duplicate complete rows.
+    results["exact_duplicates"] = df.duplicated(keep="first")
 
-    # 5. Negative values
-    results["negative_values"] = df["council_district"] < 0
+    # 5. Near duplicates: repeated unique_key not already an exact duplicate.
+    repeated_key = df["unique_key"].duplicated(keep="first")
+    results["near_duplicates"] = repeated_key & ~results["exact_duplicates"]
 
-    # 6. Invalid latitude
-    results["latitude_out_of_range"] = (
-        ((df["latitude"] < 40.0) | (df["latitude"] > 41.2))
-        & df["latitude"].notna()
+    # 6. Agency-specific complaint null spike. Compare source-row positions to baseline.
+    baseline_null = original["complaint_type"].isna()
+    null_added = pd.Series(False, index=df.index)
+    n = min(len(original), len(df))
+    null_added.iloc[:n] = (
+        df.loc[:n-1, "complaint_type"].isna().to_numpy()
+        & ~baseline_null.iloc[:n].to_numpy()
+    )
+    results["agency_null_spike"] = null_added
+
+    # 7. Closed date earlier than created date.
+    chronology_bad = created.notna() & closed.notna() & (closed < created)
+    baseline_created = pd.to_datetime(original["created_date"], errors="coerce", format="mixed")
+    baseline_closed = pd.to_datetime(original["closed_date"], errors="coerce", format="mixed")
+    baseline_bad = baseline_created.notna() & baseline_closed.notna() & (baseline_closed < baseline_created)
+    chronology_new = chronology_bad.copy()
+    nbase = min(len(original), len(df))
+    chronology_new.iloc[:nbase] = chronology_bad.iloc[:nbase].to_numpy() & ~baseline_bad.iloc[:nbase].to_numpy()
+    results["closed_before_created"] = chronology_new
+
+    # 8. ZIP/borough mismatch using known NYC ZIP-to-borough examples.
+    zip_num = pd.to_numeric(df["incident_zip"], errors="coerce")
+    borough = df["borough"].fillna("").astype(str).str.upper()
+    manhattan_zip = zip_num.between(10001, 10282)
+    brooklyn_zip = zip_num.between(11201, 11256)
+    queens_zip = zip_num.between(11004, 11109) | zip_num.between(11351, 11697)
+    bronx_zip = zip_num.between(10451, 10475)
+    staten_zip = zip_num.between(10301, 10314)
+    mismatch = (
+        (manhattan_zip & borough.ne("MANHATTAN")) |
+        (brooklyn_zip & borough.ne("BROOKLYN")) |
+        (queens_zip & borough.ne("QUEENS")) |
+        (bronx_zip & borough.ne("BRONX")) |
+        (staten_zip & borough.ne("STATEN ISLAND"))
+    ) & zip_num.notna()
+    clean_zip_borough = set(zip(
+        original["incident_zip"].fillna("").astype(str),
+        original["borough"].fillna("").astype(str).str.upper()
+    ))
+    current_zip_borough = list(zip(
+        df["incident_zip"].fillna("").astype(str), borough
+    ))
+    results["zip_borough_mismatch"] = pd.Series(
+        [bad and pair not in clean_zip_borough
+         for bad, pair in zip(mismatch, current_zip_borough)],
+        index=df.index
     )
 
-    # 7. Invalid longitude
-    results["longitude_out_of_range"] = (
-        ((df["longitude"] < -74.3) | (df["longitude"] > -73.6))
-        & df["longitude"].notna()
+    # 9. Complaint/descriptor mismatch: flag unseen pairs against clean source pairs.
+    clean_pairs = set(zip(
+        original["complaint_type"].fillna("").astype(str).str.strip(),
+        original["descriptor"].fillna("").astype(str).str.strip()
+    ))
+    pairs = list(zip(
+        df["complaint_type"].fillna("").astype(str).str.strip(),
+        df["descriptor"].fillna("").astype(str).str.strip()
+    ))
+    results["complaint_descriptor_mismatch"] = pd.Series(
+        [pair not in clean_pairs and pair[0] != "" and pair[1] != "" for pair in pairs], index=df.index
     )
 
-    # 8. Invalid ZIP
-    valid_zips = set(
-        pd.to_numeric(original["incident_zip"], errors="coerce").dropna()
-    )
-    zip_values = pd.to_numeric(df["incident_zip"], errors="coerce")
-    results["invalid_zip"] = (
-        zip_values.notna() & ~zip_values.isin(valid_zips)
-    )
+    # 10. Resolution/status contradiction: conservative keyword heuristic.
+    status = df["status"].fillna("").astype(str).str.lower()
+    resolution = df["resolution_description"].fillna("").astype(str).str.lower()
+    resolved_words = resolution.str.contains(r"\b(resolved|fully closed|has been closed)\b", regex=True)
+    results["resolution_status_contradiction"] = status.isin(["open", "in progress"]) & resolved_words
 
-    # 9. Whitespace
-    agency = df["agency"].fillna("")
-    results["whitespace"] = agency.ne(agency.str.strip())
-
-    # 10. Case inconsistency
-    valid_complaints = set(
-        original["complaint_type"].dropna().unique()
+    # 11. Detect the synthetic PII markers injected by this controlled experiment.
+    text = df["resolution_description"].fillna("").astype(str)
+    results["pii_in_free_text"] = (
+        text.str.contains("test.user@example.com", regex=False)
+        | text.str.contains("212-555-0100", regex=False)
     )
-    results["case_inconsistency"] = (
-        df["complaint_type"].notna()
-        & ~df["complaint_type"].isin(valid_complaints)
-    )
-
-    # 11. Date logic error
-    results["date_logic_error"] = (
-        created.notna()
-        & closed.notna()
-        & (closed < created)
-    )
-
-    # 12. Duplicate records
-    results["duplicate_records"] = df.duplicated(keep=False)
 
     return results
 
 
-def calculate_metrics(y_true, y_pred):
-    tp = ((y_true == 1) & (y_pred == 1)).sum()
-    fp = ((y_true == 0) & (y_pred == 1)).sum()
-    fn = ((y_true == 1) & (y_pred == 0)).sum()
-
-    precision = tp / (tp + fp) if tp + fp else 0
-    recall = tp / (tp + fn) if tp + fn else 0
-
-    f1 = (
-        2 * precision * recall / (precision + recall)
-        if precision + recall else 0
-    )
-
-    return tp, fp, fn, precision, recall, f1
-
-
 def main():
-    df, original, truth = load_data()
+    df = pd.read_csv(CORRUPTED_FILE, low_memory=False)
+    original = pd.read_csv(ORIGINAL_FILE, low_memory=False)
+    truth = pd.read_csv(GROUND_TRUTH_FILE)
 
-    print("Running rule-based corruption detection...")
+    schema_truth_path = DATA / "schema_ground_truth.csv"
+    schema_truth = pd.read_csv(schema_truth_path) if schema_truth_path.exists() else pd.DataFrame()
+
+    # Batch-level schema check is reported separately from row-level metrics.
+    missing_columns = sorted(REQUIRED_COLUMNS - set(df.columns))
+    schema_report = pd.DataFrame([{
+        "corruption_type": "renamed_column",
+        "detected": bool(missing_columns),
+        "missing_required_columns": ",".join(missing_columns)
+    }])
+    schema_report.to_csv(DATA / "schema_detection_metrics.csv", index=False)
 
     detections = detect_corruptions(df, original)
-
     truth_map = {
-        name: set(
-            truth.loc[
-                truth["corruption_type"] == name, "row_id"
-            ].astype(int)
-        )
+        name: set(truth.loc[truth["corruption_type"] == name, "row_id"].astype(int))
         for name in detections
     }
 
     report = []
     detected_rows = []
-
-    for corruption_type, mask in detections.items():
+    for name, mask in detections.items():
         predicted_ids = set(df.index[mask].astype(int))
-        actual_ids = truth_map[corruption_type]
-
-        y_true = pd.Series(
-            [int(i in actual_ids) for i in df.index]
-        )
-        y_pred = mask.astype(int).reset_index(drop=True)
-
-        tp, fp, fn, precision, recall, f1 = calculate_metrics(
-            y_true, y_pred
-        )
-
+        actual_ids = truth_map.get(name, set())
+        tp = len(predicted_ids & actual_ids)
+        fp = len(predicted_ids - actual_ids)
+        fn = len(actual_ids - predicted_ids)
+        precision = tp / (tp + fp) if tp + fp else 0.0
+        recall = tp / (tp + fn) if tp + fn else 0.0
+        f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
         report.append({
-            "corruption_type": corruption_type,
-            "true_positives": tp,
-            "false_positives": fp,
-            "false_negatives": fn,
-            "precision": round(precision, 4),
-            "recall": round(recall, 4),
-            "f1_score": round(f1, 4)
+            "corruption_type": name, "true_positives": tp, "false_positives": fp,
+            "false_negatives": fn, "precision": round(precision, 4),
+            "recall": round(recall, 4), "f1_score": round(f1, 4)
         })
-
-        for row_id in predicted_ids:
-            detected_rows.append({
-                "row_id": row_id,
-                "detected_corruption": corruption_type
-            })
+        for rid in predicted_ids:
+            detected_rows.append({"row_id": rid, "detected_corruption": name})
 
     report_df = pd.DataFrame(report)
-    detected_df = pd.DataFrame(detected_rows)
+    report_df.to_csv(DATA / "rule_detection_metrics.csv", index=False)
+    pd.DataFrame(detected_rows).to_csv(DATA / "rule_detection_results.csv", index=False)
 
-    report_df.to_csv(
-        DATA / "rule_detection_metrics.csv", index=False
-    )
-    detected_df.to_csv(
-        DATA / "rule_detection_results.csv", index=False
-    )
-
-    print("\n--- RULE DETECTION RESULTS ---")
+    print("--- SCHEMA CHECK ---")
+    print(schema_report.to_string(index=False))
+    print("\n--- ROW-LEVEL RULE RESULTS ---")
     print(report_df.to_string(index=False))
-
-    print("\nAverage F1-score:",
-          round(report_df["f1_score"].mean(), 4))
-
-    print("\nFiles saved:")
-    print("rule_detection_metrics.csv")
-    print("rule_detection_results.csv")
+    print("\nMacro F1:", round(report_df["f1_score"].mean(), 4))
 
 
 if __name__ == "__main__":

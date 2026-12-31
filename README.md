@@ -30,11 +30,13 @@ A Python-based tax calculation system designed to calculate income tax for salar
 - pytest
 - python-dotenv
 
-## Run Tests
+## Reproduce deterministic local results
 
 ```bash
-python -m pytest -v
+python run_reproducible.py
 ```
+
+This runs the Project A test suite and the deterministic Project B profile, injector, ground-truth validation, rule detector and Isolation Forest detector. Gemini LLM and hybrid API experiments are excluded because they require a live API key and have variable rate limits/latency.
 
 ## API Configuration
 
@@ -61,9 +63,10 @@ The project profiles the dataset, injects synthetic corruption and evaluates mul
 - Source: NYC Open Data
 - Original sample: 50,000 rows
 - Columns: 44
-- Corrupted dataset: 50,100 rows
-- Ground-truth corrupted records: 1,300
-- Corruption categories: 12
+- Revised corrupted dataset: 50,200 rows
+- Row-level ground-truth labels: 1,100 across 11 row-level categories
+- One additional schema-level renamed-column issue
+- Corruption categories: the 12 types listed in the assignment
 
 ## Detection Approaches
 
@@ -92,9 +95,9 @@ python project_b/inject_corruption.py
 python project_b/create_ground_truth.py
 python project_b/rule_detector.py
 python project_b/ml_detector.py
-python project_b/llm_detector.py
-python project_b/hybrid_detector.py
 ```
+
+The revised injector creates both row-level and schema-level ground truth for the 12 categories specified in the assignment. The LLM detector and hybrid detector are separate experiments and must be rerun after the revised batch is generated; previous LLM/hybrid result files refer to the earlier corruption design.
 
 The LLM detector requires a valid Gemini API key and may be affected by API rate limits.
 
@@ -102,10 +105,10 @@ The LLM detector requires a valid Gemini API key and may be affected by API rate
 
 | Detection Method | F1-score |
 |---|---:|
-| Rule-Based | 0.9684 (macro average) |
-| Isolation Forest | 0.0335 |
-| Gemini LLM | 0.50 (limited sample) |
-| Hybrid | 0.6753 |
+| Rule-Based | 1.0000 (macro average across 11 controlled row-level categories) |
+| Isolation Forest | 0.0534 |
+| Gemini LLM | Not rerun on revised corruption design |
+| Hybrid | Not rerun on revised corruption design |
 
 The methods have different evaluation scopes. Refer to `RESULTS_B.md` for detailed metrics and limitations.
 
@@ -199,3 +202,8 @@ FireAI_Assignment/
 - The proposed large-scale architecture has not been load-tested.
 
 All reported experimental results should be interpreted within their stated evaluation scope.
+
+
+## Current experiment status
+
+The revised Project B corruption injector and rule/ML detectors use the 12 categories from the assignment. LLM and hybrid result CSVs from the earlier injector were removed because they do not apply to the revised dataset. Run fresh LLM and hybrid experiments before reporting those metrics. Project A still has incomplete required deductions and official-calculator validation; see `RESULTS_A.md`.

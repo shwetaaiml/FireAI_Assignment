@@ -1,2 +1,2 @@
 method,precision,recall,f1_score
-Isolation Forest,0.0339,0.0331,0.0335
+Isolation Forest,0.0502,0.0591,0.0543

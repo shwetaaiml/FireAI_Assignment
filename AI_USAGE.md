@@ -37,7 +37,11 @@ AI assistance was used for:
 
 The Gemini API was used for a limited sample-based detection experiment. Some requests failed because of API rate limits.
 
-## 4. Human Validation
+## 4. Example of an AI limitation caught during review
+
+An initial AI-assisted Project B implementation used corruption categories that did not match the 12 categories listed in the assignment PDF. This was caught by checking the injector and detector against the original assignment requirements. The injector and rule detector were then revised to use the requested categories, and the revised rule detector was rerun against the generated ground truth.
+
+## 5. Human Validation
 
 AI-generated suggestions and code were reviewed and tested during development.
 
@@ -47,7 +51,7 @@ Automated tests were run for Project A.
 
 Project B detection outputs were evaluated against the generated corruption ground truth.
 
-## 5. Limitations
+## 6. Limitations
 
 - AI-generated code may require debugging and validation.
 - LLM responses may vary.

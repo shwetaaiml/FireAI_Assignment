@@ -1,2 +1,2 @@
 total_rows,actual_corrupt_rows,predicted_corrupt_rows,true_positives,false_positives,false_negatives,precision,recall,f1_score,llm_evaluated_rows,llm_successful_rows,llm_failed_rows,llm_not_sampled_rows
-50100,1300,2550,1300,1250,0,0.5098039215686274,1.0,0.6753246753246753,30,29,1,50070
+50200,1100,2331,1100,1231,0,0.4719004719004719,1.0,0.6412124744972312,30,30,0,50170

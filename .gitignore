@@ -16,3 +16,4 @@ venv/
 # Large dataset files
 project_b/data/nyc_311_2023_sample.csv
 project_b/data/nyc_311_corrupted.csv
+project_b/data_backup_before_update/

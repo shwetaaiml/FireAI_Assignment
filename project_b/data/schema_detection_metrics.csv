@@ -1,2 +1,2 @@
-corruption_type,detected,missing_required_columns
-renamed_column,True,agency_name
+expected_column,observed_column,detected
+agency_name,agency_name_renamed,True

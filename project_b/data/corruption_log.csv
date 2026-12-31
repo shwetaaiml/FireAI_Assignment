@@ -1,12 +1,12 @@
 corruption_type,affected_rows,description
-column_type_change,100,Numeric council_district changed to non-numeric strings
-date_format_switch,100,created_date switched to MM/DD/YYYY format
+column_type_change,100,council_district changed from numeric to non-numeric strings
+date_format_switch,100,created_date switched from ISO to MM/DD/YYYY
 latitude_longitude_swapped,100,Latitude and longitude values exchanged
 exact_duplicates,100,100 exact duplicate rows appended
-near_duplicates,100,100 near-duplicate rows appended with small changes
+near_duplicates,100,100 near-duplicate rows appended with small timestamp/text changes
 agency_null_spike,100,complaint_type null spike for agency DPR
 closed_before_created,100,closed_date set earlier than created_date
-zip_borough_mismatch,100,Manhattan ZIP paired with Staten Island borough
+zip_borough_mismatch,100,Manhattan ZIP 10001 paired with Staten Island borough
 complaint_descriptor_mismatch,100,Complaint type and descriptor deliberately mismatched
-resolution_status_contradiction,100,Open status paired with resolved text
+resolution_status_contradiction,100,Open status paired with resolved/closed text
 pii_in_free_text,100,Synthetic email and phone patterns appended

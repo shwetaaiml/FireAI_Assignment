@@ -5,11 +5,10 @@ from unittest.mock import patch, MagicMock
 
 from project_a.parser.llm_parser import (
     extract_tax_details,
-    TaxParserError
+    TaxParserError,
+    REQUIRED_FIELDS
 )
 
-# 50 English, Hinglish, incomplete, ambiguous
-# and contradictory natural-language scenarios.
 
 QUERIES = [
     "My annual salary is 12 lakh.",
@@ -64,20 +63,11 @@ QUERIES = [
     "Please calculate tax without assuming any missing details."
 ]
 
-# Each query gets a mocked, structurally valid response.
-# This tests all 50 query inputs without making live API calls.
 
 @pytest.mark.parametrize("query", QUERIES)
 def test_natural_language_query_schema(query):
-    expected = {
-        "salary_amount": None,
-        "salary_period": None,
-        "age": None,
-        "tax_regime": None,
-        "section_80C": None,
-        "financial_year": None,
-        "residential_status": None
-    }
+
+    expected = {field: None for field in REQUIRED_FIELDS}
 
     response = MagicMock()
     response.text = json.dumps(expected)
@@ -89,9 +79,13 @@ def test_natural_language_query_schema(query):
         result = extract_tax_details(query)
 
     assert isinstance(result, dict)
-    assert set(result.keys()) >= set(expected.keys())
+    assert set(result.keys()) == set(REQUIRED_FIELDS)
+
     assert result["salary_period"] in ["annual", "monthly", None]
     assert result["tax_regime"] in ["old", "new", None]
     assert result["residential_status"] in [
         "resident", "non_resident", None
+    ]
+    assert result["property_type"] in [
+        "self_occupied", "let_out", None
     ]

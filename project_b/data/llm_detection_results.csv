@@ -1,0 +1,31 @@
+row_id,is_corrupt,reason
+17523,False,All fields are logically consistent and contain valid data types and formats.
+3986,False,All fields are logically consistent and within expected formats for an NYC 311 residential noise complaint.
+13312,False,"The record contains valid dates, coordinates, and standard NYC 311 attributes without obvious corruption."
+49815,False,All fields are valid and temporally consistent.
+17227,False,"The record contains valid dates, coordinates, and consistent field formats for an NYC 311 complaint."
+32701,False,"The record contains valid timestamps, coordinates, and agency mappings for a rodent complaint."
+26333,False,"The record contains valid timestamps, geographic coordinates, and standard NYC 311 attributes without obvious anomalies."
+19321,False,"The record contains valid NYC 311 data fields with logical dates, realistic geographic coordinates for the Bronx, and consistent formatting."
+27971,False,All fields are logically consistent and properly formatted.
+23096,True,DEP does not handle Noise complaints in NYC; Noise is typically handled by NYPD.
+18841,False,"The record contains valid timestamps, geographic coordinates, and standard NYC 311 complaint attributes with no obvious anomalies."
+24362,False,All fields are logically consistent and within expected formats.
+13426,False,All fields are logically consistent and properly formatted.
+37095,True,Invalid incident zip code '99999.0' which does not exist in NYC.
+40977,False,"The record contains valid dates, geographic coordinates, and logical field values for an NYC 311 HPD complaint."
+27346,False,API or parsing failure
+49089,False,API or parsing failure
+39253,False,All fields are logically valid and consistent for an NYC 311 food establishment complaint.
+12995,False,API or parsing failure
+44132,False,"The record contains valid dates, realistic geographic coordinates, and consistent NYC 311 schema values."
+38881,False,API or parsing failure
+18596,False,API or parsing failure
+26948,False,API or parsing failure
+8466,False,API or parsing failure
+42249,False,Missing spatial and zip code data represented as 'nan' are common in NYC 311 records and do not indicate fundamental data corruption.
+24109,False,API or parsing failure
+21441,False,API or parsing failure
+10539,False,API or parsing failure
+3918,False,API or parsing failure
+27545,False,API or parsing failure

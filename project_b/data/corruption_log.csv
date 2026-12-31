@@ -1,0 +1,13 @@
+corruption_type,affected_rows,description
+missing_values,100,Complaint type set to missing
+invalid_category,100,Invalid status category
+malformed_dates,100,Invalid date strings
+future_dates,100,Dates in the future
+negative_values,100,Negative council district
+latitude_out_of_range,100,Latitude outside valid range
+longitude_out_of_range,100,Longitude outside valid range
+invalid_zip,100,Invalid ZIP code
+whitespace,100,Extra whitespace in agency
+case_inconsistency,100,Lowercase complaint category
+date_logic_error,100,Closed date before created date
+duplicate_records,100,100 records duplicated

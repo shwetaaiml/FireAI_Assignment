@@ -1,0 +1,13 @@
+corruption_type,true_positives,false_positives,false_negatives,precision,recall,f1_score
+missing_values,100,0,0,1.0,1.0,1.0
+invalid_category,100,0,0,1.0,1.0,1.0
+malformed_dates,100,0,0,1.0,1.0,1.0
+future_dates,100,0,0,1.0,1.0,1.0
+negative_values,100,0,0,1.0,1.0,1.0
+latitude_out_of_range,100,0,0,1.0,1.0,1.0
+longitude_out_of_range,100,0,0,1.0,1.0,1.0
+invalid_zip,100,0,0,1.0,1.0,1.0
+whitespace,100,0,0,1.0,1.0,1.0
+case_inconsistency,100,0,0,1.0,1.0,1.0
+date_logic_error,100,122,0,0.4505,1.0,0.6211
+duplicate_records,200,0,0,1.0,1.0,1.0

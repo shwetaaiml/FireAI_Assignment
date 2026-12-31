@@ -57,15 +57,22 @@ Isolation Forest performed poorly on this heterogeneous synthetic corruption dat
 
 Model: Gemini
 
+The detector evaluated a random sample of 30 rows.
+
 | Metric | Result |
 |---|---:|
 | Sample size | 30 |
+| Successful API calls | 29 |
+| Failed API calls | 1 |
+| Evaluated rows | 29 |
 | Precision | 0.50 |
 | Recall | 0.50 |
 | F1-score | 0.50 |
-| Latency | 52.5 seconds |
+| Latency | 174.29 seconds |
 
-The free API tier imposed request limits. Fifteen of the 30 requests failed due to rate limiting. Failed requests were counted as negative predictions in this initial experiment, so these metrics are not a reliable estimate of LLM detection quality.
+One response failed JSON parsing and was excluded from metric calculations. Failed requests were not treated as negative predictions.
+
+These metrics represent only the successfully evaluated sample and should not be interpreted as full-dataset performance.
 
 ### Hybrid Detector
 
@@ -83,7 +90,9 @@ The hybrid detector combines rule-based, ML and available LLM predictions using 
 | Recall | 1.0000 |
 | F1-score | 0.6753 |
 
-The hybrid approach achieved complete recall but produced many false positives, mainly due to combining anomaly flags with rule-based predictions.
+The LLM evaluated only 30 sampled rows. Of these, 29 calls succeeded and one failed. The remaining 50,070 rows were not evaluated by the LLM.
+
+The hybrid score is primarily influenced by rule-based and ML predictions. The high false-positive count is largely associated with combining anomaly flags using OR logic.
 
 ## 4. Comparison
 
@@ -91,7 +100,7 @@ The hybrid approach achieved complete recall but produced many false positives, 
 |---|---:|
 | Rule-based | 0.9684 (macro average) |
 | Isolation Forest | 0.0335 |
-| Gemini LLM | 0.50 (limited sample) |
+| Gemini LLM | 0.50 (29 evaluated rows) |
 | Hybrid | 0.6753 |
 
 Note: These results use different evaluation scopes. The rule-based score is a macro average across corruption categories, the LLM score is based on a small sample, and the hybrid score is calculated across the full dataset. They should not be treated as a perfectly controlled comparison.
@@ -99,8 +108,9 @@ Note: These results use different evaluation scopes. The rule-based score is a m
 ## 5. Limitations
 
 - The experiment uses a 50,000-row sample, not the full NYC 311 dataset.
-- The LLM experiment was limited by API rate restrictions.
-- LLM failed requests were not excluded from the initial metrics.
+- The LLM experiment evaluated only 30 sampled rows.
+- One LLM API response failed JSON parsing and was excluded from evaluation.
+- LLM latency includes request delays and API processing time.
 - Isolation Forest struggled with heterogeneous corruption patterns.
 - The hybrid approach increased false positives.
 - Production throughput and cost at 50 million rows per day have not been benchmarked.
@@ -121,7 +131,7 @@ This is a proposed architecture and has not been load-tested in this experiment.
 
 ## 7. Conclusion
 
-The rule-based detector performed best on the injected corruption categories in this experiment. Isolation Forest struggled with the diverse corruption patterns, while the LLM experiment was limited by API rate restrictions.
+The rule-based detector performed best on the injected corruption categories in this experiment. Isolation Forest struggled with the diverse corruption patterns, while the LLM experiment was limited by API restrictions and sample size.
 
 The hybrid detector achieved 100% recall but generated a high number of false positives.
 

@@ -28,13 +28,13 @@ def main():
     )
     truth = pd.read_csv(DATA / "corruption_ground_truth.csv")
 
-    # Sample rows to control API cost and time
     sample = df.sample(n=30, random_state=42)
 
     predictions = []
     start = time.time()
 
     for index, row in sample.iterrows():
+
         record = {
             "complaint_type": str(row.get("complaint_type")),
             "status": str(row.get("status")),
@@ -66,30 +66,46 @@ Record:
 
             result = json.loads(response.text)
 
+            prediction = result.get("is_corrupt")
+
+            if not isinstance(prediction, bool):
+                raise ValueError("Invalid is_corrupt value")
+
             predictions.append({
                 "row_id": int(index),
-                "is_corrupt": bool(result.get("is_corrupt", False)),
-                "reason": str(result.get("reason", ""))
+                "is_corrupt": prediction,
+                "reason": str(result.get("reason", "")),
+                "api_success": True
             })
 
         except Exception as e:
             print("Error on row", index, ":", str(e))
+
             predictions.append({
                 "row_id": int(index),
-                "is_corrupt": False,
-                "reason": "API or parsing failure"
+                "is_corrupt": None,
+                "reason": "API or parsing failure",
+                "api_success": False
             })
 
         print("Processed:", len(predictions), "/", len(sample))
+
+        # Stay below the free-tier rate limit
+        if len(predictions) < len(sample):
+            time.sleep(4.2)
 
     elapsed = time.time() - start
 
     result_df = pd.DataFrame(predictions)
     result_df.to_csv(DATA / "llm_detection_results.csv", index=False)
 
+    # Failed API calls are excluded from evaluation
+    evaluated = result_df[result_df["api_success"] == True].copy()
+
     actual_ids = set(truth["row_id"].astype(int))
-    y_true = result_df["row_id"].isin(actual_ids).astype(int)
-    y_pred = result_df["is_corrupt"].astype(int)
+
+    y_true = evaluated["row_id"].isin(actual_ids).astype(int)
+    y_pred = evaluated["is_corrupt"].astype(int)
 
     tp = int(((y_true == 1) & (y_pred == 1)).sum())
     fp = int(((y_true == 0) & (y_pred == 1)).sum())
@@ -97,6 +113,7 @@ Record:
 
     precision = tp / (tp + fp) if tp + fp else 0
     recall = tp / (tp + fn) if tp + fn else 0
+
     f1 = (
         2 * precision * recall / (precision + recall)
         if precision + recall else 0
@@ -105,6 +122,9 @@ Record:
     metrics = pd.DataFrame([{
         "method": "Gemini LLM",
         "sample_size": len(sample),
+        "evaluated_rows": len(evaluated),
+        "api_successes": len(evaluated),
+        "api_failures": len(sample) - len(evaluated),
         "true_positives": tp,
         "false_positives": fp,
         "false_negatives": fn,

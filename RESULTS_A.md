@@ -1,124 +1,128 @@
-# Project A: Indian Income Tax Engine - Results
+# \# Project A: Indian Income Tax Engine - Results
 
+# 
 
+# \## 1. Overview
 
-## 1. Overview
+# 
 
+# Project A implements an Indian salaried income-tax calculation engine for:
 
+# 
 
-Project A implements an Indian salaried income-tax calculation engine for:
+# \- FY 2024-25 (AY 2025-26)
 
+# \- FY 2025-26 (AY 2026-27)
 
+# 
 
-- FY 2024-25 (AY 2025-26)
+# The system uses a rule-based tax calculator and an LLM-based natural-language parser.
 
-- FY 2025-26 (AY 2026-27)
+# 
 
+# \## 2. Implemented Features
 
+# 
 
-The system uses a rule-based tax calculator and an LLM-based natural-language parser.
+# \- Progressive income-tax slab calculation.
 
+# \- Old and new tax regimes.
 
+# \- Financial-year-specific tax configurations.
 
-## 2. Implemented Features
+# \- Standard deduction.
 
+# \- Section 80C under the old regime.
 
+# \- Age-based old-regime slab selection.
 
-- Progressive income-tax slab calculation.
+# \- Section 87A rebate handling.
 
-- Old and new tax regimes.
+# \- New-regime marginal relief around the rebate threshold.
 
-- Financial-year-specific tax configurations.
+# \- 4% Health and Education Cess.
 
-- Standard deduction.
+# \- Decimal-based calculations.
 
-- Section 80C under the old regime.
+# \- Gemini-based natural-language information extraction.
 
-- Age-based old-regime slab selection.
+# 
 
-- Section 87A rebate handling.
+# \## 3. Automated Test Results
 
-- New-regime marginal relief around the rebate threshold.
+# 
 
-- 4% Health and Education Cess.
+# Command:
 
-- Decimal-based calculations.
+# 
 
-- Gemini-based natural-language information extraction.
+# ```bash
 
+# python -m pytest -v
 
+# ```
 
-## 3. Automated Test Results
+# 
 
+# Result: \*\*372 tests passed\*\* in the latest reproducibility run.
 
+# 
 
-Command:
+# Tests cover tax calculation cases, invalid inputs, parser tests, rule compiler tests, slab boundaries and tax service tests.
 
+# 
 
+# Passing tests do not independently establish accuracy against every official tax-calculator result.
 
-    python -m pytest -v
+# 
 
+# \## 4. Financial Year Configuration
 
+# 
 
-Result: 372 tests passed in 1.85 seconds.
+# Separate old and new regime configurations are implemented for FY 2024-25 and FY 2025-26.
 
+# 
 
+# FY 2025-26 includes the revised new-regime slabs and rebate threshold introduced by Finance Act 2025.
 
-Tests cover tax calculation cases, invalid inputs, parser tests, rule compiler tests, slab boundaries and tax service tests.
+# 
 
+# \## 5. Current Limitations
 
+# 
 
-Passing tests do not independently establish accuracy against every official tax-calculator result.
+# The following features remain incomplete or require further validation:
 
+# 
 
+# \- HRA exemption.
 
-## 4. Financial Year Configuration
+# \- Section 80CCD(1B).
 
+# \- Section 80D.
 
+# \- Self-occupied home-loan interest deduction.
 
-Separate old and new regime configurations are implemented for FY 2024-25 and FY 2025-26.
+# \- Surcharge and complete marginal-relief handling.
 
+# \- Comparison with 30 official calculator cases.
 
+# \- Complete benchmarking of rule-based, LLM and compiled-rule approaches.
 
-FY 2025-26 includes the revised new-regime slabs and rebate threshold introduced by Finance Act 2025.
+# \- Determinism, latency and cost benchmarking.
 
+# \- Comprehensive validation of 50 natural-language queries.
 
+# 
 
-## 5. Current Limitations
+# \## 6. Conclusion
 
+# 
 
+# The project provides a working foundation for an Indian income-tax engine with multiple financial years, tax regimes, basic deductions and LLM-based information extraction.
 
-The following features remain incomplete or require further validation:
+# 
 
-
-
-- HRA exemption.
-
-- Section 80CCD(1B).
-
-- Section 80D.
-
-- Self-occupied home-loan interest deduction.
-
-- Surcharge and complete marginal-relief handling.
-
-- Comparison with 30 official calculator cases.
-
-- Complete benchmarking of rule-based, LLM and compiled-rule approaches.
-
-- Determinism, latency and cost benchmarking.
-
-- Comprehensive validation of 50 natural-language queries.
-
-
-
-## 6. Conclusion
-
-
-
-The project provides a working foundation for an Indian income-tax engine with multiple financial years, tax regimes, basic deductions and LLM-based information extraction.
-
-
-
-Further implementation and independent validation are required before production use.
+# Further implementation and independent validation are required before production use.
 

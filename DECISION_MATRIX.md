@@ -1,10 +1,10 @@
 # \# Decision Matrix
 
-# 
+#
 
 # \## Project A — Indian Income-Tax Engine
 
-# 
+#
 
 # | Component | Chosen Approach | Evidence / Reason | Current Limitation |
 
@@ -18,15 +18,15 @@
 
 # | Tax-law audit trail | Rule-based | Applied rule identifiers are returned | Complete clause-level traceability is incomplete |
 
-# 
+#
 
 # \*\*Testing status:\*\* The combined automated test suite passed 372 tests in the latest local run. This does not replace the assignment requirement of at least 30 official tax-calculator comparisons or prove correctness for every required tax provision.
 
-# 
+#
 
 # \## Project B — NYC 311 Data-Quality Detection
 
-# 
+#
 
 # | Component | Chosen Approach | Measured Evidence | Limitation |
 
@@ -38,15 +38,15 @@
 
 # | Generic anomaly detection | Isolation Forest | Precision = 0.0494, Recall = 0.0582, F1 = 0.0534 | Poor detection quality on the heterogeneous synthetic batch |
 
-# | LLM review | LLM | Earlier experiment used 30 sampled rows on a previous corruption design | Not comparable to the revised experiment; fresh evaluation is pending |
+# | LLM review | Gemini LLM | Preliminary 21-row sample: Precision = 1.0000, Recall = 0.5455, F1 = 0.7059 | Small sample; not a full-dataset evaluation; token usage and API cost unavailable |
 
-# | Hybrid pipeline | Rules + ML + LLM | Earlier experiment exists for the previous corruption design | Must be rerun on the revised batch before drawing conclusions |
+# | Hybrid pipeline | Rules + ML + Gemini | Precision = 0.4717, Recall = 1.0000, F1 = 0.6410; 1,232 false positives | OR-based combination; rule detector already catches all injected corruptions, so independent Gemini improvement is not established |
 
-# 
+#
 
 # \## Overall Recommendation
 
-# 
+#
 
 # 1\. Use deterministic rules for tax arithmetic, but only after implementing and independently validating all required tax provisions.
 
@@ -58,21 +58,19 @@
 
 # 5\. Keep limitations visible and avoid comparing experiments that use different datasets or corruption designs as though they were directly comparable.
 
-# 
+#
 
 # \## Remaining Validation Work
 
-# 
+#
 
 # \- Complete the required official tax-calculator comparisons for Project A.
 
 # \- Validate the remaining tax provisions and benchmark all three approaches.
 
-# \- Rerun the LLM detector on the revised Project B corruption batch.
-
-# \- Rerun and evaluate the hybrid pipeline.
+# \- Evaluate LLM detection on a larger revised Project B sample.
 
 # \- Measure clean-batch false alarms, throughput and processing cost.
 
-
+# \- Test the hybrid pipeline on independent data to establish whether it improves detection quality.
 

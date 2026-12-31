@@ -16,51 +16,42 @@ ml = pd.read_csv(DATA_DIR / "ml_detection_results.csv")
 llm = pd.read_csv(DATA_DIR / "llm_detection_results.csv")
 truth = pd.read_csv(DATA_DIR / "corruption_ground_truth.csv")
 
+# Create one entry for every dataset row.
 hybrid = pd.DataFrame({"row_id": range(len(dataset))})
 
-# Rule predictions
+# Rule detector predictions.
 rules["rule_flag"] = rules["detected_corruption"].notna()
 rules = rules.groupby("row_id", as_index=False)["rule_flag"].max()
 
-# ML predictions
+# ML detector predictions.
 ml["ml_flag"] = (
     ml["is_anomaly"].astype(str).str.lower().isin(["true", "1"])
 )
 ml = ml[["row_id", "ml_flag"]]
 
-# LLM predictions
-llm["llm_flag"] = (
-    llm["is_corrupt"].astype(str).str.lower().isin(["true", "1"])
-)
-llm["llm_available"] = (
-    llm["api_success"].astype(str).str.lower().isin(["true", "1"])
-)
-llm["llm_evaluated"] = True
+# Gemini predictions: only detected rows are stored.
+if "row_id" in llm.columns and not llm.empty:
+    llm["llm_flag"] = True
+    llm = llm.groupby("row_id", as_index=False)["llm_flag"].max()
+else:
+    llm = pd.DataFrame(columns=["row_id", "llm_flag"])
 
-llm = llm[
-    ["row_id", "llm_flag", "llm_available", "llm_evaluated"]
-]
-
-# Ground truth
+# Ground truth.
 truth["actual_corrupt"] = True
 truth = truth[["row_id", "actual_corrupt", "corruption_type"]]
 
-# Merge predictions
+# Merge detector outputs.
 hybrid = hybrid.merge(rules, on="row_id", how="left")
 hybrid = hybrid.merge(ml, on="row_id", how="left")
 hybrid = hybrid.merge(llm, on="row_id", how="left")
 hybrid = hybrid.merge(truth, on="row_id", how="left")
 
-# Fill missing predictions
-for column in ["rule_flag", "ml_flag", "llm_flag",
-               "llm_available", "llm_evaluated",
-               "actual_corrupt"]:
+for column in [
+    "rule_flag", "ml_flag", "llm_flag", "actual_corrupt"
+]:
     hybrid[column] = hybrid[column].fillna(False).astype(bool)
 
-# Failed or unavailable LLM responses cannot flag a row
-hybrid["llm_flag"] = hybrid["llm_flag"] & hybrid["llm_available"]
-
-# Hybrid OR prediction
+# OR-based hybrid decision.
 hybrid["hybrid_prediction"] = (
     hybrid["rule_flag"] |
     hybrid["ml_flag"] |
@@ -80,16 +71,18 @@ metrics = pd.DataFrame([{
     "precision": precision_score(y_true, y_pred, zero_division=0),
     "recall": recall_score(y_true, y_pred, zero_division=0),
     "f1_score": f1_score(y_true, y_pred, zero_division=0),
-    "llm_evaluated_rows": int(hybrid["llm_evaluated"].sum()),
-    "llm_successful_rows": int(hybrid["llm_available"].sum()),
-    "llm_failed_rows": int(
-        (hybrid["llm_evaluated"] & ~hybrid["llm_available"]).sum()
-    ),
-    "llm_not_sampled_rows": int((~hybrid["llm_evaluated"]).sum())
+    "llm_detected_rows": int(hybrid["llm_flag"].sum())
 }])
 
-hybrid.to_csv(DATA_DIR / "hybrid_detection_results.csv", index=False)
-metrics.to_csv(DATA_DIR / "hybrid_detection_metrics.csv", index=False)
+hybrid.to_csv(
+    DATA_DIR / "hybrid_detection_results.csv",
+    index=False
+)
+
+metrics.to_csv(
+    DATA_DIR / "hybrid_detection_metrics.csv",
+    index=False
+)
 
 print("\n--- HYBRID DETECTION RESULTS ---")
 print(metrics.to_string(index=False))

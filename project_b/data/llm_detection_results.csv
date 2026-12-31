@@ -1,0 +1,7 @@
+row_id,corruption_type,reason
+0,latitude_longitude_swapped,Latitude is negative NYC longitude value (-73.85) and longitude is positive NYC latitude value (40.73).
+272,complaint_descriptor_mismatch,Descriptor contains 'INJECTED_MISMATCH_DESCRIPTOR' which does not match Noise - Helicopter.
+1194,zip_borough_mismatch,"Zip code 10001 is in Manhattan, but borough is listed as STATEN ISLAND."
+6606,pii_in_free_text,The resolution_description contains an email address (test.user@example.com) and a phone number (212-555-0100).
+24641,closed_before_created,The closed_date (2023-01-01) is earlier than the created_date (2023-12-31).
+36882,resolution_status_contradiction,"The status is 'Open', but a closed_date is provided and the resolution description states the complaint has been closed."

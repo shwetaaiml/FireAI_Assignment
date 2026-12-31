@@ -1,10 +1,14 @@
 
-"""LLM-based data quality review with injectable backend for testing."""
+"""Gemini-based data quality detector for NYC 311."""
 
 from pathlib import Path
+import json
+import re
 import time
+
 import pandas as pd
-import llm
+
+from project_a.llm_engine.gemini_client import ask_gemini
 
 BASE = Path(__file__).parent
 DATA = BASE / "data"
@@ -20,20 +24,27 @@ PROBLEMS = [
     "zip_borough_mismatch",
     "complaint_descriptor_mismatch",
     "resolution_status_contradiction",
-    "pii_in_text",
+    "pii_in_free_text",
 ]
 
 
-def review(df, batch_size=5):
-    """Review records in batches. Returns masks and API usage metadata."""
+def parse_json_response(response_text):
+    """Parse JSON, including responses wrapped in Markdown fences."""
 
-    findings = {code: [pd.Series(False, index=df.index)] for code in PROBLEMS}
+    text = response_text.strip()
+    text = re.sub(r"^```(?:json)?\s*", "", text)
+    text = re.sub(r"\s*```$", "", text)
+
+    return json.loads(text)
+
+
+def review(df, batch_size=4):
+    """Review a small sample using the existing Gemini client."""
+
+    predictions = []
     usage = {
         "calls": 0,
         "latency_s": 0.0,
-        "tokens_in": 0,
-        "tokens_out": 0,
-        "cost_usd": 0.0,
     }
 
     for start in range(0, len(df), batch_size):
@@ -59,58 +70,114 @@ def review(df, batch_size=5):
             })
 
         prompt = f"""
-Inspect these NYC 311 records for data quality problems.
+You are reviewing NYC 311 data for data quality issues.
 
-Possible codes:
+Possible issue codes:
 {", ".join(PROBLEMS)}
 
-Return only JSON in this format:
-{{"findings":[{{"row":1,"code":"pii_in_text","reason":"short reason"}}]}}
+Inspect each record carefully.
+Only report an issue when the supplied record provides evidence.
+Do not invent missing information or assume a problem without evidence.
 
-Only report problems supported by the record. Do not invent findings.
+Return valid JSON only, in this format:
+{{
+  "findings": [
+    {{
+      "row": 123,
+      "code": "pii_in_free_text",
+      "reason": "Short explanation"
+    }}
+  ]
+}}
+
+If no issue is found, return:
+{{"findings": []}}
 
 Records:
-{records}
+{json.dumps(records, ensure_ascii=False)}
 """
 
-        result, meta = llm.ask_json(prompt)
-
+        start_time = time.time()
+        response_text = ask_gemini(prompt)
+        usage["latency_s"] += time.time() - start_time
         usage["calls"] += 1
-        for key in ("latency_s", "tokens_in", "tokens_out", "cost_usd"):
-            usage[key] += meta.get(key, 0)
+
+        result = parse_json_response(response_text)
 
         for item in result.get("findings", []):
             code = item.get("code")
             row_id = item.get("row")
 
-            if code not in findings or row_id not in df.index:
-                continue
+            if code in PROBLEMS and row_id in batch.index:
+                predictions.append({
+                    "row_id": int(row_id),
+                    "corruption_type": code,
+                    "reason": str(item.get("reason", "")),
+                })
 
-            findings[code][0].loc[row_id] = True
-
-    return findings, usage
+    return predictions, usage
 
 
 def main():
-    print("Loading corrupted dataset...")
+    print("Loading dataset and ground truth...")
 
     df = pd.read_csv(DATA / "nyc_311_corrupted.csv", low_memory=False)
     truth = pd.read_csv(DATA / "corruption_ground_truth.csv")
 
-    sample = df.sample(n=min(30, len(df)), random_state=42)
+    # Select one example from each corruption category.
+    selected_ids = []
+
+    for category in PROBLEMS:
+        category_rows = truth[
+            truth["corruption_type"] == category
+        ]
+
+        if not category_rows.empty:
+            selected_ids.append(int(category_rows.iloc[0]["row_id"]))
+
+    # Add ten clean rows for false-positive checking.
+    labelled_ids = set(truth["row_id"].astype(int))
+    clean_ids = df.index.difference(labelled_ids)
+
+    clean_sample = df.loc[
+        clean_ids
+    ].sample(n=min(10, len(clean_ids)), random_state=42)
+
+    selected_ids = sorted(set(selected_ids))
+    sample = pd.concat([
+        df.loc[selected_ids],
+        clean_sample
+    ]).sort_index()
+
+    print(f"Total sample rows: {len(sample)}")
+    print(f"Corrupted examples: {len(selected_ids)}")
+    print(f"Clean examples: {len(clean_sample)}")
 
     start = time.time()
-    found, usage = review(sample, batch_size=5)
+    predictions, usage = review(sample, batch_size=4)
     elapsed = time.time() - start
 
-    predicted_ids = set()
-    for masks in found.values():
-        predicted_ids.update(masks[0][masks[0]].index)
+    actual_pairs = set(
+        zip(
+            truth["row_id"].astype(int),
+            truth["corruption_type"].astype(str)
+        )
+    )
 
-    actual_ids = set(truth["row_id"].astype(int))
-    tp = len(predicted_ids & actual_ids)
-    fp = len(predicted_ids - actual_ids)
-    fn = len(actual_ids & set(sample.index) - predicted_ids)
+    evaluated_ids = set(sample.index)
+    actual_pairs = {
+        pair for pair in actual_pairs
+        if pair[0] in evaluated_ids
+    }
+
+    predicted_pairs = {
+        (item["row_id"], item["corruption_type"])
+        for item in predictions
+    }
+
+    tp = len(actual_pairs & predicted_pairs)
+    fp = len(predicted_pairs - actual_pairs)
+    fn = len(actual_pairs - predicted_pairs)
 
     precision = tp / (tp + fp) if tp + fp else 0
     recall = tp / (tp + fn) if tp + fn else 0
@@ -122,7 +189,8 @@ def main():
     metrics = pd.DataFrame([{
         "method": "Gemini LLM",
         "sample_size": len(sample),
-        "evaluated_rows": len(sample),
+        "corrupted_examples": len(selected_ids),
+        "clean_examples": len(clean_sample),
         "true_positives": tp,
         "false_positives": fp,
         "false_negatives": fn,
@@ -130,11 +198,25 @@ def main():
         "recall": round(recall, 4),
         "f1_score": round(f1, 4),
         "latency_seconds": round(elapsed, 2),
-        **usage,
+        "api_calls": usage["calls"],
+        "tokens_in": "not exposed by current client",
+        "tokens_out": "not exposed by current client",
+        "cost_usd": "not exposed by current client",
     }])
 
-    metrics.to_csv(DATA / "llm_detection_metrics.csv", index=False)
+    metrics.to_csv(
+        DATA / "llm_detection_metrics.csv",
+        index=False
+    )
+
+    pd.DataFrame(predictions).to_csv(
+        DATA / "llm_detection_results.csv",
+        index=False
+    )
+
+    print("\nLLM evaluation results:")
     print(metrics.to_string(index=False))
+    print("\nResults saved successfully.")
 
 
 if __name__ == "__main__":

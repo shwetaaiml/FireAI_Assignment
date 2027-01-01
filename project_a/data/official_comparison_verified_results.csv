@@ -1,0 +1,31 @@
+case_id,financial_year,regime,annual_salary,age,residential_status,section_80C,section_80CCD1B,section_80D_self_family,section_80D_parents,home_loan_interest,home_loan_2l_conditions_met,official_taxable_income,official_tax,case_notes,engine_taxable_income,engine_tax,income_difference,tax_difference,verification_status,remarks,engine_taxable_income,engine_tax,income_difference,tax_difference,verification_status,remarks
+1,2024-25,new,500000,35,resident,0,0,0,0,0,false,425000,0,No additional deductions,425000.0,0.0,0.0,0.0,MATCH,Both values match,425000.0,0.0,0.0,0.0,MATCH,Both values match
+2,2024-25,new,700000,35,resident,0,0,0,0,0,false,625000,0,No additional deductions,625000.0,0.0,0.0,0.0,MATCH,Both values match,625000.0,0.0,0.0,0.0,MATCH,Both values match
+3,2024-25,new,800000,35,resident,0,0,0,0,0,false,725000,23400,No additional deductions,725000.0,23400.0,0.0,0.0,MATCH,Both values match,725000.0,23400.0,0.0,0.0,MATCH,Both values match
+4,2024-25,new,1000000,35,resident,0,0,0,0,0,false,925000,44200,No additional deductions,925000.0,44200.0,0.0,0.0,MATCH,Both values match,925000.0,44200.0,0.0,0.0,MATCH,Both values match
+5,2024-25,new,1200000,35,resident,0,0,0,0,0,false,1125000,71500,No additional deductions,1125000.0,71500.0,0.0,0.0,MATCH,Both values match,1125000.0,71500.0,0.0,0.0,MATCH,Both values match
+6,2024-25,old,500000,35,resident,0,0,0,0,0,false,450000,0,No additional deductions,450000.0,0.0,0.0,0.0,MATCH,Both values match,450000.0,0.0,0.0,0.0,MATCH,Both values match
+7,2024-25,old,700000,35,resident,0,0,0,0,0,false,650000,44200,No additional deductions,650000.0,44200.0,0.0,0.0,MATCH,Both values match,650000.0,44200.0,0.0,0.0,MATCH,Both values match
+8,2024-25,old,800000,35,resident,0,0,0,0,0,false,750000,65000,No additional deductions,750000.0,65000.0,0.0,0.0,MATCH,Both values match,750000.0,65000.0,0.0,0.0,MATCH,Both values match
+9,2024-25,old,1000000,35,resident,0,0,0,0,0,false,950000,106600,No additional deductions,950000.0,106600.0,0.0,0.0,MATCH,Both values match,950000.0,106600.0,0.0,0.0,MATCH,Both values match
+10,2024-25,old,1200000,35,resident,0,0,0,0,0,false,1150000,163800,No additional deductions,1150000.0,163800.0,0.0,0.0,MATCH,Both values match,1150000.0,163800.0,0.0,0.0,MATCH,Both values match
+11,2024-25,old,800000,35,resident,100000,0,0,0,0,false,650000,44200,Section 80C,650000.0,44200.0,0.0,0.0,MATCH,Both values match,650000.0,44200.0,0.0,0.0,MATCH,Both values match
+12,2024-25,old,1000000,35,resident,100000,50000,0,0,0,false,800000,75400,80C and 80CCD1B,800000.0,75400.0,0.0,0.0,MATCH,Both values match,800000.0,75400.0,0.0,0.0,MATCH,Both values match
+13,2024-25,old,1000000,35,resident,100000,0,25000,0,0,false,825000,80600,80C and 80D self family,825000.0,80600.0,0.0,0.0,MATCH,Both values match,825000.0,80600.0,0.0,0.0,MATCH,Both values match
+14,2024-25,old,1200000,35,resident,100000,0,0,50000,0,false,1000000,117000,80C and 80D parents senior citizen,1000000.0,117000.0,0.0,0.0,MATCH,Both values match,1000000.0,117000.0,0.0,0.0,MATCH,Both values match
+15,2024-25,old,1200000,35,resident,100000,0,0,0,200000,true,850000,85800,Self occupied home loan purchase construction eligibility confirmed,,,,,NOT_COMPARABLE,Home loan sanction date unavailable,,,,,NOT_COMPARABLE,Home loan sanction date unavailable
+16,2025-26,new,800000,35,resident,0,0,0,0,0,false,725000,0,No additional deductions,725000.0,0.0,0.0,0.0,MATCH,Both values match,725000.0,0.0,0.0,0.0,MATCH,Both values match
+17,2025-26,new,1000000,35,resident,0,0,0,0,0,false,925000,0,No additional deductions,925000.0,0.0,0.0,0.0,MATCH,Both values match,925000.0,0.0,0.0,0.0,MATCH,Both values match
+18,2025-26,new,1250000,35,resident,0,0,0,0,0,false,1175000,0,No additional deductions,1175000.0,0.0,0.0,0.0,MATCH,Both values match,1175000.0,0.0,0.0,0.0,MATCH,Both values match
+19,2025-26,new,1300000,35,resident,0,0,0,0,0,false,1225000,26000,Marginal relief,1225000.0,26000.0,0.0,0.0,MATCH,Both values match,1225000.0,26000.0,0.0,0.0,MATCH,Both values match
+20,2025-26,new,1500000,35,resident,0,0,0,0,0,false,1425000,97500,No additional deductions,1425000.0,97500.0,0.0,0.0,MATCH,Both values match,1425000.0,97500.0,0.0,0.0,MATCH,Both values match
+21,2025-26,new,2000000,35,resident,0,0,0,0,0,false,1925000,192400,No additional deductions,1925000.0,192400.0,0.0,0.0,MATCH,Both values match,1925000.0,192400.0,0.0,0.0,MATCH,Both values match
+22,2025-26,new,6000000,35,resident,0,0,0,0,0,false,5925000,1552980,No additional deductions,5925000.0,1552980.0,0.0,0.0,MATCH,Both values match,5925000.0,1552980.0,0.0,0.0,MATCH,Both values match
+23,2025-26,new,10000000,35,resident,0,0,0,0,0,false,9925000,2925780,No additional deductions,9925000.0,2925780.0,0.0,0.0,MATCH,Both values match,9925000.0,2925780.0,0.0,0.0,MATCH,Both values match
+24,2025-26,old,800000,35,resident,0,0,0,0,0,false,750000,65000,No additional deductions,750000.0,65000.0,0.0,0.0,MATCH,Both values match,750000.0,65000.0,0.0,0.0,MATCH,Both values match
+25,2025-26,old,1200000,35,resident,0,0,0,0,0,false,1150000,163800,No additional deductions,1150000.0,163800.0,0.0,0.0,MATCH,Both values match,1150000.0,163800.0,0.0,0.0,MATCH,Both values match
+26,2024-25,old,800000,65,resident,0,0,0,0,0,false,750000,62400,Senior citizen age 65,750000.0,62400.0,0.0,0.0,MATCH,Both values match,750000.0,62400.0,0.0,0.0,MATCH,Both values match
+27,2024-25,old,800000,82,resident,0,0,0,0,0,false,750000,52000,Super senior citizen age 82,750000.0,52000.0,0.0,0.0,MATCH,Both values match,750000.0,52000.0,0.0,0.0,MATCH,Both values match
+28,2025-26,old,1000000,65,resident,0,0,0,0,0,false,950000,104000,Senior citizen age 65,950000.0,104000.0,0.0,0.0,MATCH,Both values match,950000.0,104000.0,0.0,0.0,MATCH,Both values match
+29,2025-26,new,5000000,35,resident,0,0,0,0,0,false,4925000,1099800,No additional deductions,4925000.0,1099800.0,0.0,0.0,MATCH,Both values match,4925000.0,1099800.0,0.0,0.0,MATCH,Both values match
+30,2024-25,new,1600000,35,resident,0,0,0,0,0,false,1525000,153400,No additional deductions,1525000.0,153400.0,0.0,0.0,MATCH,Both values match,1525000.0,153400.0,0.0,0.0,MATCH,Both values match

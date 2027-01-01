@@ -1,5 +1,5 @@
-
 import json
+from datetime import date
 from decimal import Decimal
 
 from google.genai import types
@@ -35,7 +35,8 @@ REQUIRED_FIELDS = [
     "home_loan_interest",
     "property_type",
     "loan_purpose",
-    "loan_sanction_date"
+    "loan_sanction_date",
+    "home_loan_2l_conditions_met"
 ]
 
 
@@ -65,9 +66,23 @@ def extract_tax_details(user_query):
     - Never assume this information if the user has not provided it.
     - employer_type: central_government, state_government,
       PSU_or_other, or null.
+    - employer_nps_salary means annual eligible salary for
+      employer NPS contribution calculation, based on Basic
+      salary plus eligible DA forming part of retirement benefits.
+    - Do not treat total salary or gross salary as eligible salary
+      unless the user has explicitly provided the required components.
+    - section_80CCD2 is the annual employer NPS contribution.
+    - home_loan_interest is the annual interest amount paid on
+      the housing loan, not the principal repayment.
     - property_type: self_occupied, let_out, or null.
     - loan_purpose: purchase_or_construction, repairs, or null.
     - loan_sanction_date: ISO date YYYY-MM-DD or null.
+    - home_loan_2l_conditions_met: true, false, or null.
+    - Set home_loan_2l_conditions_met to true only when the user
+      explicitly confirms that all applicable legal conditions
+      for the 2 lakh Section 24(b) limit are satisfied.
+    - Set it to false when the user explicitly says they are not met.
+    - Otherwise use null. Never independently assume eligibility.
     - Do not assume residency from nationality or location.
     - Do not calculate deductions. Only extract information.
     - If a value is ambiguous or contradictory, return null.
@@ -103,7 +118,6 @@ def extract_tax_details(user_query):
                 f"LLM response is missing fields: {missing_keys}"
             )
 
-        # Validate categorical fields
         if result["residential_status"] not in [
             "resident", "non_resident", None
         ]:
@@ -135,7 +149,6 @@ def extract_tax_details(user_query):
         ]:
             raise TaxParserError("Invalid employer type.")
 
-        # Validate numeric fields
         numeric_fields = [
             "salary_amount",
             "section_80C",
@@ -172,7 +185,6 @@ def extract_tax_details(user_query):
                         f"{field} must be a non-negative finite number."
                     )
 
-        # Validate age
         age = result["age"]
 
         if age is not None:
@@ -182,12 +194,12 @@ def extract_tax_details(user_query):
             if not 0 <= age <= 120:
                 raise TaxParserError("Age must be between 0 and 120.")
 
-        # Validate boolean fields
         boolean_fields = [
             "is_metro",
             "self_family_senior_citizen",
             "parents_senior_citizen",
-            "da_forms_part_of_retirement_benefits"
+            "da_forms_part_of_retirement_benefits",
+            "home_loan_2l_conditions_met"
         ]
 
         for field in boolean_fields:
@@ -196,6 +208,26 @@ def extract_tax_details(user_query):
             ):
                 raise TaxParserError(
                     f"Invalid value for {field}."
+                )
+
+        loan_date = result["loan_sanction_date"]
+
+        if loan_date is not None:
+            if not isinstance(loan_date, str):
+                raise TaxParserError(
+                    "Loan sanction date must be in YYYY-MM-DD format."
+                )
+
+            try:
+                parsed_date = date.fromisoformat(loan_date)
+            except ValueError as error:
+                raise TaxParserError(
+                    "Invalid loan sanction date. Use YYYY-MM-DD."
+                ) from error
+
+            if parsed_date.isoformat() != loan_date:
+                raise TaxParserError(
+                    "Loan sanction date must be in YYYY-MM-DD format."
                 )
 
         return result

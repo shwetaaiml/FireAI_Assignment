@@ -1,0 +1,32 @@
+case_id,financial_year,regime,annual_salary,age,residential_status,section_80C,section_80CCD1B,section_80D_self_family,section_80D_parents,home_loan_interest,home_loan_2l_conditions_met,official_taxable_income,official_tax,case_notes
+1,2024-25,new,500000,35,resident,0,0,0,0,0,false,425000,0,No additional deductions
+2,2024-25,new,700000,35,resident,0,0,0,0,0,false,625000,0,No additional deductions
+3,2024-25,new,800000,35,resident,0,0,0,0,0,false,725000,23400,No additional deductions
+4,2024-25,new,1000000,35,resident,0,0,0,0,0,false,925000,44200,No additional deductions
+5,2024-25,new,1200000,35,resident,0,0,0,0,0,false,1125000,71500,No additional deductions
+6,2024-25,old,500000,35,resident,0,0,0,0,0,false,450000,0,No additional deductions
+7,2024-25,old,700000,35,resident,0,0,0,0,0,false,650000,44200,No additional deductions
+8,2024-25,old,800000,35,resident,0,0,0,0,0,false,750000,65000,No additional deductions
+9,2024-25,old,1000000,35,resident,0,0,0,0,0,false,950000,106600,No additional deductions
+10,2024-25,old,1200000,35,resident,0,0,0,0,0,false,1150000,163800,No additional deductions
+11,2024-25,old,800000,35,resident,100000,0,0,0,0,false,650000,44200,Section 80C
+12,2024-25,old,1000000,35,resident,100000,50000,0,0,0,false,800000,75400,80C and 80CCD1B
+13,2024-25,old,1000000,35,resident,100000,0,25000,0,0,false,825000,80600,80C and 80D self family
+14,2024-25,old,1200000,35,resident,100000,0,0,50000,0,false,1000000,117000,80C and 80D parents senior citizen
+15,2024-25,old,1200000,35,resident,100000,0,0,0,200000,true,850000,85800,Self occupied home loan purchase construction eligibility confirmed
+16,2025-26,new,800000,35,resident,0,0,0,0,0,false,725000,0,No additional deductions
+17,2025-26,new,1000000,35,resident,0,0,0,0,0,false,925000,0,No additional deductions
+18,2025-26,new,1250000,35,resident,0,0,0,0,0,false,1175000,0,No additional deductions
+19,2025-26,new,1300000,35,resident,0,0,0,0,0,false,1225000,26000,Marginal relief
+20,2025-26,new,1500000,35,resident,0,0,0,0,0,false,1425000,97500,No additional deductions
+21,2025-26,new,2000000,35,resident,0,0,0,0,0,false,1925000,192400,No additional deductions
+22,2025-26,new,6000000,35,resident,0,0,0,0,0,false,5925000,1552980,No additional deductions
+23,2025-26,new,10000000,35,resident,0,0,0,0,0,false,9925000,2925780,No additional deductions
+24,2025-26,old,800000,35,resident,0,0,0,0,0,false,750000,65000,No additional deductions
+25,2025-26,old,1200000,35,resident,0,0,0,0,0,false,1150000,163800,No additional deductions
+26,2024-25,old,800000,65,resident,0,0,0,0,0,false,750000,62400,Senior citizen age 65
+27,2024-25,old,800000,82,resident,0,0,0,0,0,false,750000,52000,Super senior citizen age 82
+28,2025-26,old,1000000,65,resident,0,0,0,0,0,false,950000,104000,Senior citizen age 65
+29,2025-26,new,5000000,35,resident,0,0,0,0,0,false,4925000,1099800,No additional deductions
+
+30,2024-25,new,1600000,35,resident,0,0,0,0,0,false,1525000,153400,No additional deductions

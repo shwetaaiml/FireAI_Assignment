@@ -4,7 +4,7 @@ date_format_switch,100,created_date switched from ISO to MM/DD/YYYY
 latitude_longitude_swapped,100,Latitude and longitude values exchanged
 exact_duplicates,100,100 exact duplicate rows appended
 near_duplicates,100,100 near-duplicate rows appended with small timestamp/text changes
-agency_null_spike,100,complaint_type null spike for agency DPR
+complaint_type_null_spike,100,complaint_type null spike for agency DPR
 closed_before_created,100,closed_date set earlier than created_date
 zip_borough_mismatch,100,Manhattan ZIP 10001 paired with Staten Island borough
 complaint_descriptor_mismatch,100,Complaint type and descriptor deliberately mismatched

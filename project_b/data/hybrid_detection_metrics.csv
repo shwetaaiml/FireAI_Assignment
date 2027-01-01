@@ -1,2 +1,2 @@
-total_rows,actual_corrupt_rows,predicted_corrupt_rows,true_positives,false_positives,false_negatives,precision,recall,f1_score,llm_detected_rows
-50200,1100,2332,1100,1232,0,0.4716981132075472,1.0,0.6410256410256411,6
+total_rows,actual_corrupt_rows,predicted_corrupt_rows,true_positives,false_positives,false_negatives,precision,recall,f1_score,rule_detected_rows,ml_detected_rows,llm_detected_rows
+50200,1100,2311,1100,1211,0,0.476,1.0,0.645,1100,1329,7

@@ -1,0 +1,106 @@
+check,field,count,percentage
+missing_values,unique_key,0,0.0
+missing_values,created_date,0,0.0
+missing_values,closed_date,59847,1.8559
+missing_values,agency,0,0.0
+missing_values,agency_name,0,0.0
+missing_values,complaint_type,0,0.0
+missing_values,descriptor,97868,3.0349
+missing_values,descriptor_2,1954612,60.6133
+missing_values,location_type,384030,11.9089
+missing_values,incident_zip,38522,1.1946
+missing_values,incident_address,123346,3.825
+missing_values,street_name,123427,3.8275
+missing_values,cross_street_1,917339,28.4471
+missing_values,cross_street_2,916442,28.4192
+missing_values,intersection_street_1,1050000,32.5609
+missing_values,intersection_street_2,1048184,32.5046
+missing_values,address_type,16227,0.5032
+missing_values,city,163865,5.0815
+missing_values,landmark,1282881,39.7827
+missing_values,facility_type,3208095,99.4844
+missing_values,status,0,0.0
+missing_values,due_date,3212246,99.6131
+missing_values,resolution_description,57671,1.7884
+missing_values,resolution_action_updated_date,21228,0.6583
+missing_values,community_board,0,0.0
+missing_values,council_district,70666,2.1914
+missing_values,police_precinct,0,0.0
+missing_values,bbl,373369,11.5783
+missing_values,borough,0,0.0
+missing_values,x_coordinate_state_plane,48493,1.5038
+missing_values,y_coordinate_state_plane,47839,1.4835
+missing_values,open_data_channel_type,0,0.0
+missing_values,park_facility_name,2635,0.0817
+missing_values,park_borough,0,0.0
+missing_values,vehicle_type,3206750,99.4426
+missing_values,taxi_company_borough,3222882,99.9429
+missing_values,taxi_pick_up_location,3189433,98.9056
+missing_values,bridge_highway_name,3201475,99.2791
+missing_values,bridge_highway_direction,3212612,99.6244
+missing_values,road_ramp,3217589,99.7788
+missing_values,bridge_highway_segment,3201531,99.2808
+missing_values,latitude,48579,1.5065
+missing_values,longitude,48579,1.5065
+missing_values,location,48579,1.5065
+missing_values,:@computed_region_f5dn_yrer,3224723,100.0
+missing_values,:@computed_region_yeji_bk3q,3224723,100.0
+missing_values,:@computed_region_sbqj_enih,3224723,100.0
+missing_values,:@computed_region_92fq_4b7q,3224723,100.0
+total_rows,all,3224723,100.0
+duplicate_unique_keys,unique_key,0,0.0
+exact_duplicate_rows_within_chunks,all_columns,0,0.0
+invalid_created_dates,created_date,0,0.0
+invalid_closed_dates,closed_date,0,0.0
+closed_before_created,date_order,4313,0.1337
+latitude_outside_NYC_range,latitude,0,0.0
+longitude_outside_NYC_range,longitude,0,0.0
+invalid_5_digit_zip_format,incident_zip,3087244,95.7367
+monthly_record_count,1,242173,7.5099
+monthly_record_count,2,225002,6.9774
+monthly_record_count,3,251716,7.8058
+monthly_record_count,4,247496,7.675
+monthly_record_count,5,280932,8.7118
+monthly_record_count,6,267168,8.285
+monthly_record_count,7,289330,8.9722
+monthly_record_count,8,282757,8.7684
+monthly_record_count,9,283517,8.792
+monthly_record_count,10,302769,9.389
+monthly_record_count,11,280046,8.6843
+monthly_record_count,12,271817,8.4292
+borough_distribution,BROOKLYN,1000859,31.0371
+borough_distribution,QUEENS,776644,24.0841
+borough_distribution,BRONX,627784,19.4678
+borough_distribution,MANHATTAN,685350,21.253
+borough_distribution,STATEN ISLAND,128092,3.9722
+borough_distribution,Unspecified,5994,0.1859
+top_complaint_types,Illegal Parking,476809,14.786
+top_complaint_types,Noise - Residential,298453,9.2552
+top_complaint_types,HEAT/HOT WATER,229509,7.1172
+top_complaint_types,Blocked Driveway,166430,5.1611
+top_complaint_types,Noise - Street/Sidewalk,147449,4.5725
+top_complaint_types,UNSANITARY CONDITION,115439,3.5798
+top_complaint_types,Noise - Commercial,67749,2.1009
+top_complaint_types,Abandoned Vehicle,64946,2.014
+top_complaint_types,Street Condition,64093,1.9876
+top_complaint_types,PLUMBING,61344,1.9023
+top_complaint_types,PAINT/PLASTER,59207,1.836
+top_complaint_types,Noise - Helicopter,59127,1.8336
+top_complaint_types,Missed Collection,55927,1.7343
+top_complaint_types,Water System,53616,1.6627
+top_complaint_types,Noise,52698,1.6342
+top_complaint_types,Derelict Vehicles,51301,1.5909
+top_complaint_types,Noise - Vehicle,51256,1.5895
+top_complaint_types,Dirty Condition,49657,1.5399
+top_complaint_types,DOOR/WINDOW,44238,1.3718
+top_complaint_types,WATER LEAK,43134,1.3376
+top_complaint_types,Rodent,41748,1.2946
+top_complaint_types,Homeless Person Assistance,39420,1.2224
+top_complaint_types,Traffic Signal Condition,38452,1.1924
+top_complaint_types,General Construction/Plumbing,38058,1.1802
+top_complaint_types,Illegal Dumping,35346,1.0961
+top_complaint_types,Street Light Condition,34543,1.0712
+top_complaint_types,Encampment,33710,1.0454
+top_complaint_types,Sewer,29935,0.9283
+top_complaint_types,GENERAL,29769,0.9231
+top_complaint_types,Damaged Tree,28941,0.8975

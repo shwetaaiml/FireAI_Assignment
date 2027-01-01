@@ -4,7 +4,7 @@ date_format_switch,100,0,0,1.0,1.0,1.0
 latitude_longitude_swapped,100,0,0,1.0,1.0,1.0
 exact_duplicates,100,0,0,1.0,1.0,1.0
 near_duplicates,100,0,0,1.0,1.0,1.0
-agency_null_spike,100,0,0,1.0,1.0,1.0
+complaint_type_null_spike,100,0,0,1.0,1.0,1.0
 closed_before_created,100,0,0,1.0,1.0,1.0
 zip_borough_mismatch,100,0,0,1.0,1.0,1.0
 complaint_descriptor_mismatch,100,0,0,1.0,1.0,1.0

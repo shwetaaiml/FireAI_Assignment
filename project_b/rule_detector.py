@@ -58,7 +58,7 @@ def detect_corruptions(df, original):
     null_added = pd.Series(False, index=df.index)
     null_added.iloc[:n] = current_null & ~baseline_null
 
-    results["agency_null_spike"] = null_added
+    results["complaint_type_null_spike"] = null_added
 
     # 7. New chronology violations.
     chronology_bad = (
@@ -160,7 +160,7 @@ def detect_corruptions(df, original):
     )
 
     resolved_words = resolution.str.contains(
-        r"\b(resolved|fully closed|has been closed)\b",
+       r"\b(?:resolved|fully closed|has been closed)\b",
         regex=True
     )
 
@@ -178,19 +178,7 @@ def detect_corruptions(df, original):
 
     return results
 
-
-def main():
-    df = pd.read_csv(CORRUPTED_FILE, low_memory=False)
-    original = pd.read_csv(ORIGINAL_FILE, low_memory=False)
-    truth = pd.read_csv(GROUND_TRUTH_FILE)
-
-    schema_truth = pd.read_csv(SCHEMA_TRUTH_FILE)
-
-    # Schema-level validation.
-    missing_columns = sorted(
-        set(original.columns) - set(df.columns)
-    )
-
+def detect_schema_renames(df, schema_truth):
     expected_renames = (
         schema_truth["expected_column"].astype(str).tolist()
     )
@@ -213,7 +201,15 @@ def main():
             )
         })
 
-    schema_report = pd.DataFrame(rename_checks)
+    return pd.DataFrame(rename_checks)
+
+def main():
+    df = pd.read_csv(CORRUPTED_FILE, low_memory=False)
+    original = pd.read_csv(ORIGINAL_FILE, low_memory=False)
+    truth = pd.read_csv(GROUND_TRUTH_FILE)
+
+    schema_truth = pd.read_csv(SCHEMA_TRUTH_FILE)
+    schema_report = detect_schema_renames(df, schema_truth)
     schema_report.to_csv(
         DATA / "schema_detection_metrics.csv", index=False
     )

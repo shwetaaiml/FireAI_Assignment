@@ -1,2 +1,2 @@
-method,sample_size,corrupted_examples,clean_examples,true_positives,false_positives,false_negatives,precision,recall,f1_score,latency_seconds,api_calls,tokens_in,tokens_out,cost_usd
-Gemini LLM,21,11,10,6,0,5,1.0,0.5455,0.7059,4.42,6,not exposed by current client,not exposed by current client,not exposed by current client
+method,evaluation_type,sample_size,corrupted_examples,clean_examples,true_positives,false_positives,false_negatives,precision,recall,f1_score,latency_seconds,api_calls,api_errors,tokens_in,tokens_out,cost_usd
+Gemini LLM,small controlled sample,21,11,10,6,2,5,0.75,0.5455,0.6316,7.44,6,0,not exposed by current client,not exposed by current client,not exposed by current client

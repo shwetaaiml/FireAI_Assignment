@@ -97,7 +97,7 @@ def main():
     if len(rows) < 100:
         raise ValueError("Could not find 100 unused non-null complaint rows for the selected agency.")
     df.loc[rows, "complaint_type"] = np.nan
-    record("agency_null_spike", rows, f"complaint_type null spike for agency {target_agency}")
+    record("complaint_type_null_spike", rows, f"complaint_type null spike for agency {target_agency}")
 
     # 8. Closed date earlier than created date.
     rows = indices[6]

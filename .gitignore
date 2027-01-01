@@ -16,3 +16,18 @@ venv/
 # Large dataset files
 project_b/data/nyc_311_2023_sample.csv
 project_b/data/nyc_311_corrupted.csv
+# Large official datasets
+project_b/data/nyc_311_2023_official.csv
+project_b/data/nyc_311_2023_full.csv
+
+# Temporary helper scripts
+check_2023_count.py
+fix_official_csv.py
+patch_compiler_integration.py
+
+# Backup files
+*_backup.py
+*_backup*.csv
+*_before_improvement.py
+*_before_compiler_integration.py
+project_a/tax_service_backup_before_surcharge.py

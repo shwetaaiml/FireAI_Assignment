@@ -1,0 +1,12 @@
+corruption_type,actual_rows,detected_rows,missed_rows,recall
+closed_before_created,100,100,0,1.0
+column_type_change,100,100,0,1.0
+complaint_descriptor_mismatch,100,100,0,1.0
+complaint_type_null_spike,100,100,0,1.0
+date_format_switch,100,100,0,1.0
+exact_duplicates,100,100,0,1.0
+latitude_longitude_swapped,100,100,0,1.0
+near_duplicates,100,100,0,1.0
+pii_in_free_text,100,100,0,1.0
+resolution_status_contradiction,100,100,0,1.0
+zip_borough_mismatch,100,100,0,1.0
